@@ -2,9 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Activity,
   AlertTriangle,
-  ArrowDownRight,
   ArrowRight,
-  ArrowUpRight,
   BookOpenCheck,
   ChevronDown,
   CircleDot,
@@ -34,6 +32,8 @@ import {
   Waypoints,
   type LucideIcon,
 } from "lucide-react";
+import { authorizedRequest, configErrorMessage, localApiBaseUrl } from "@/lib/auth-client";
+import type { OfficerSession } from "@/lib/auth-client";
 
 type Section = {
   label: string;
@@ -103,6 +103,7 @@ const sectionCopy: Record<string, { eyebrow: string; description: string }> = {
 
 const configurationFiles = [
   {
+    id: "fraud-categories",
     filename: "fraud_categories.json",
     title: "Fraud categories",
     description: "Website and fraud classifications",
@@ -110,6 +111,7 @@ const configurationFiles = [
     accent: "accent-teal",
   },
   {
+    id: "risk-rules",
     filename: "risk_scoring_rules.json",
     title: "Risk scoring rules",
     description: "Dimension weights and review thresholds",
@@ -117,6 +119,7 @@ const configurationFiles = [
     accent: "accent-blue",
   },
   {
+    id: "payment-indicators",
     filename: "payment_indicators.json",
     title: "Payment indicators",
     description: "Payment channels and configurable red flags",
@@ -124,6 +127,7 @@ const configurationFiles = [
     accent: "accent-amber",
   },
   {
+    id: "blacklist-sources",
     filename: "blacklist_sources.json",
     title: "Intelligence sources",
     description: "Local and explicitly authorized sources",
@@ -151,7 +155,7 @@ function useLocalApiHealth(): ApiState {
 
   useEffect(() => {
     const controller = new AbortController();
-    const baseUrl = import.meta.env.VITE_CYBERPATROL_API_URL?.trim() || "http://127.0.0.1:8000";
+    const baseUrl = localApiBaseUrl();
 
     fetch(`${baseUrl}/api/health`, { signal: controller.signal })
       .then(async (response) => {
@@ -349,8 +353,59 @@ function DashboardOverview({ api }: { api: ApiState }) {
   );
 }
 
-function ConfigurationOverview({ api, onGoToAudit }: { api: ApiState; onGoToAudit: () => void }) {
+function ConfigurationOverview({ api, onGoToAudit, accessToken }: { api: ApiState; onGoToAudit: () => void; accessToken: string }) {
   const isConnected = api.phase === "online";
+  const [selectedConfigId, setSelectedConfigId] = useState<string | null>(null);
+  const [editorText, setEditorText] = useState("");
+  const [statusMessage, setStatusMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const selectedConfig = configurationFiles.find((file) => file.id === selectedConfigId) ?? null;
+
+  async function openConfiguration(configId: string) {
+    setSelectedConfigId(configId);
+    setEditorText("");
+    setStatusMessage("");
+    setErrorMessage("");
+    setIsLoading(true);
+    try {
+      const response = await authorizedRequest(accessToken, `/api/config/${configId}`);
+      const payload: unknown = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(configErrorMessage(payload, "Local configuration could not be loaded."));
+      setEditorText(JSON.stringify(payload, null, 2));
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Local configuration could not be loaded.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  async function saveConfiguration() {
+    if (selectedConfig === null) return;
+    setStatusMessage("");
+    setErrorMessage("");
+    setIsSaving(true);
+    try {
+      const payload: unknown = JSON.parse(editorText);
+      if (typeof payload !== "object" || payload === null || Array.isArray(payload)) {
+        throw new Error("Configuration must be a JSON object.");
+      }
+      const response = await authorizedRequest(accessToken, `/api/config/${selectedConfig.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result: unknown = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(configErrorMessage(result, "The local configuration could not be saved."));
+      setEditorText(JSON.stringify(result, null, 2));
+      setStatusMessage("Saved on this installation and recorded in the audit log.");
+    } catch (error) {
+      setErrorMessage(error instanceof SyntaxError ? "Check the JSON syntax before saving." : error instanceof Error ? error.message : "The local configuration could not be saved.");
+    } finally {
+      setIsSaving(false);
+    }
+  }
 
   return (
     <>
@@ -369,11 +424,26 @@ function ConfigurationOverview({ api, onGoToAudit }: { api: ApiState; onGoToAudi
               <div className="config-file-heading"><h2>{file.title}</h2><span className="config-protected"><LockKeyhole size={11} /> PROTECTED</span></div>
               <p>{file.description}</p>
               <div className="config-file-path"><span>./config/</span><strong>{file.filename}</strong></div>
-              <div className="config-file-footer"><span><span className="config-status-dot" /> Configurable JSON</span><ArrowRight size={15} /></div>
+              <button type="button" className="config-file-footer config-file-open" aria-label={`Edit ${file.title}`} onClick={() => openConfiguration(file.id)}><span><span className="config-status-dot" /> Configurable JSON</span><span>Edit JSON <ArrowRight size={15} /></span></button>
             </article>
           );
         })}
       </section>
+
+      {selectedConfig !== null ? (
+        <section className="panel config-editor-panel" aria-labelledby="config-editor-heading">
+          <div className="config-editor-heading">
+            <div><p className="panel-kicker">LOCAL RULE FILE</p><h2 id="config-editor-heading">Edit {selectedConfig.title}</h2><p>Changes are validated, saved to <code>./config/{selectedConfig.filename}</code>, and added to the audit log.</p></div>
+            <button type="button" className="config-close-button" aria-label="Close configuration editor" onClick={() => { setSelectedConfigId(null); setStatusMessage(""); setErrorMessage(""); }}>Close</button>
+          </div>
+          <label className="config-editor-label" htmlFor="local-rule-json">JSON configuration</label>
+          <textarea id="local-rule-json" className="config-json-editor" aria-label={`Edit ${selectedConfig.title} JSON configuration`} value={editorText} onChange={(event) => { setEditorText(event.target.value); setStatusMessage(""); setErrorMessage(""); }} spellCheck={false} rows={16} disabled={isLoading || isSaving} />
+          {isLoading ? <p className="config-editor-status" role="status">Loading the protected local file…</p> : null}
+          {statusMessage ? <p className="config-editor-status config-editor-success" role="status">{statusMessage}</p> : null}
+          {errorMessage ? <p className="config-editor-error" role="alert">{errorMessage}</p> : null}
+          <div className="config-editor-actions"><span>Administrator access only · Local installation</span><button type="button" className="config-save-button" onClick={() => void saveConfiguration()} disabled={isLoading || isSaving || editorText.length === 0}>{isSaving ? "Saving…" : "Save configuration"} <ArrowRight size={15} /></button></div>
+        </section>
+      ) : null}
 
       <section className="configuration-lower-grid">
         <article className="panel configuration-policy">
@@ -407,19 +477,20 @@ function EmptyWorkspace({ section, onOpenConfig }: { section: string; onOpenConf
   );
 }
 
-export function CyberPatrolDashboard() {
+export function CyberPatrolDashboard({ accessToken, user, onSignOut }: { accessToken: string; user: OfficerSession; onSignOut: () => void }) {
   const api = useLocalApiHealth();
   const [activeSection, setActiveSection] = useState("Dashboard");
   const [sectionSearch, setSectionSearch] = useState("");
+  const availableSections = user.role === "admin" ? sections : sections.filter((section) => section.group !== "Administration");
   const filteredSections = useMemo(() => {
     const query = sectionSearch.trim().toLowerCase();
-    return query ? sections.filter((section) => section.label.toLowerCase().includes(query)) : sections;
-  }, [sectionSearch]);
+    return query ? availableSections.filter((section) => section.label.toLowerCase().includes(query)) : availableSections;
+  }, [availableSections, sectionSearch]);
 
   const content = activeSection === "Dashboard"
     ? <DashboardOverview api={api} />
     : activeSection === "Config/Rules"
-      ? <ConfigurationOverview api={api} onGoToAudit={() => setActiveSection("Audit Logs")} />
+      ? <ConfigurationOverview api={api} accessToken={accessToken} onGoToAudit={() => setActiveSection("Audit Logs")} />
       : <EmptyWorkspace section={activeSection} onOpenConfig={() => setActiveSection("Config/Rules")} />;
 
   return (
@@ -459,7 +530,7 @@ export function CyberPatrolDashboard() {
 
         <div className="sidebar-spacer" />
         <div className="offline-notice"><div className="offline-notice-icon"><LockKeyhole size={15} /></div><div><strong>Local-first by design</strong><span>No external intelligence feed is enabled by default.</span></div></div>
-        <button type="button" className="officer-button" aria-label="Officer account status"><span className="officer-avatar"><UserRound size={17} /></span><span className="officer-details"><strong>Officer workspace</strong><small>Account access pending</small></span><ChevronDown size={15} /></button>
+        <div className="officer-button"><span className="officer-avatar"><UserRound size={17} /></span><span className="officer-details"><strong>{user.profile.display_name}</strong><small>{user.role === "admin" ? "Administrator" : "Analyst"} · Local account</small></span></div>
         <div className="sidebar-version"><span>PHASE 1 FOUNDATION</span><span>·</span><span>LOCAL DEPLOYMENT</span></div>
       </aside>
 
@@ -470,7 +541,7 @@ export function CyberPatrolDashboard() {
             <span className="topbar-local-state"><StatusDot tone={api.phase === "online" ? "online" : "warn"} />{api.phase === "online" ? "LOCAL API CONNECTED" : "LOCAL MODE"}</span>
             <span className="topbar-divider" />
             <button type="button" className="topbar-icon-button" aria-label="Infrastructure status"><Activity size={17} /></button>
-            <button type="button" className="profile-menu-button" aria-label="Officer account status"><span className="profile-avatar"><UserRound size={15} /></span><span>OFFICER</span><ChevronDown size={13} /></button>
+            <button type="button" className="profile-menu-button" onClick={onSignOut} aria-label="Sign out of the local account"><span className="profile-avatar"><UserRound size={15} /></span><span>{user.profile.display_name}</span><span className="sign-out-label">SIGN OUT</span></button>
           </div>
         </header>
 
