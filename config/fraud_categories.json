@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "categories": [
+    {"id":"phishing_website","name":"Phishing website"},
+    {"id":"fake_website","name":"Fake website"},
+    {"id":"impersonation_website","name":"Impersonation website"},
+    {"id":"fake_government_website","name":"Fake government website"},
+    {"id":"fake_banking_financial_website","name":"Fake banking/financial website"},
+    {"id":"fake_investment_trading_website","name":"Fake investment/trading website"},
+    {"id":"fake_loan_website","name":"Fake loan website"},
+    {"id":"fake_job_recruitment_website","name":"Fake job/recruitment website"},
+    {"id":"fake_ecommerce_shopping_website","name":"Fake e-commerce/shopping website"},
+    {"id":"fake_customer_care_support_website","name":"Fake customer-care/support website"},
+    {"id":"fake_service_provider_website","name":"Fake service-provider website"},
+    {"id":"fake_social_media_login_page","name":"Fake social-media/login page"},
+    {"id":"malware_malicious_download_website","name":"Malware/malicious download website"},
+    {"id":"scam_fraud_landing_page","name":"Scam/fraud landing page"},
+    {"id":"gambling_betting_related_website","name":"Gambling/betting-related website"},
+    {"id":"illegal_content_website","name":"Illegal content website"},
+    {"id":"fraudulent_payment_website","name":"Fraudulent payment website"},
+    {"id":"crypto_virtual_asset_scam_website","name":"Cryptocurrency/virtual-asset scam website"},
+    {"id":"other_cyber_fraud_website","name":"Other cyber-fraud website"},
+    {"id":"suspicious_undetermined_website","name":"Suspicious website – category undetermined"},
+    {"id":"benign_legitimate_website","name":"Benign/legitimate website"}
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "dimension_weights": {
+    "domain": 25,
+    "content": 30,
+    "payment": 25,
+    "intelligence_correlation": 20
+  },
+  "thresholds": [
+    {"level":"Low","min":0,"max":19},
+    {"level":"Medium","min":20,"max":39},
+    {"level":"High","min":40,"max":69},
+    {"level":"Critical","min":70,"max":100}
+  ],
+  "criteria": {
+    "domain": [
+      {"id":"recent_registration","label":"Recently registered domain","weight":8,"enabled":true},
+      {"id":"registrant_mismatch","label":"Registrant details inconsistent with claimed brand","weight":7,"enabled":true},
+      {"id":"infrastructure_reuse","label":"Infrastructure shared with reported indicators","weight":6,"enabled":true},
+      {"id":"security_configuration_anomaly","label":"Domain security configuration needs review","weight":4,"enabled":true}
+    ],
+    "content": [
+      {"id":"brand_impersonation","label":"Possible brand or agency impersonation","weight":10,"enabled":true},
+      {"id":"credential_collection","label":"Credential collection form detected","weight":8,"enabled":true},
+      {"id":"deceptive_claims","label":"High-pressure or unverifiable claims","weight":6,"enabled":true},
+      {"id":"suspicious_download","label":"Unverified executable or download offer","weight":6,"enabled":true}
+    ],
+    "payment": [
+      {"id":"payment_red_flags","label":"Configured payment indicators matched","weight":15,"enabled":true},
+      {"id":"beneficiary_mismatch","label":"Beneficiary does not match claimed organization","weight":6,"enabled":true},
+      {"id":"payment_method_exclusivity","label":"Only hard-to-reverse payment methods offered","weight":4,"enabled":true}
+    ],
+    "intelligence_correlation": [
+      {"id":"local_case_match","label":"Matches a locally recorded case indicator","weight":10,"enabled":true},
+      {"id":"authorized_feed_match","label":"Matches an enabled authorized intelligence source","weight":6,"enabled":true},
+      {"id":"related_domain_correlation","label":"Correlated with a previously reported domain","weight":4,"enabled":true}
+    ]
+  }
+}

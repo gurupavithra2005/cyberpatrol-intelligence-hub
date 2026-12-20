@@ -45,3 +45,7 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Runtime architecture
+
+- Keep the analyst interface in the platform-required TanStack Start app and the independently runnable local API in FastAPI with SQLite-by-default SQLAlchemy; keep fraud criteria data-driven in editable config files to preserve local-first deployment.

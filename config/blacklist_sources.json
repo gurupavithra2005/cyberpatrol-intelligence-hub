@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "sources": [
+    {"id":"local_case_correlations","name":"Local case correlations","kind":"local","reliability_score":0.95,"confidence_score":0.85,"enabled":true,"endpoint":null,"notes":"Uses only indicators entered into this local installation."},
+    {"id":"authorized_feed_template","name":"Authorized threat-intelligence feed (configure before use)","kind":"authorized_feed","reliability_score":0.75,"confidence_score":0.5,"enabled":false,"endpoint":null,"notes":"Template only; add an authorized source and verify its terms before enabling."}
+  ]
+}

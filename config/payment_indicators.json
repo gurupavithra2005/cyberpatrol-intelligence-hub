@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "channels": ["UPI","QR code","Bank transfer","IMPS","NEFT","RTGS","Payment gateway","Cryptocurrency/virtual asset","Gift card"],
+  "red_flags": [
+    {"id":"beneficiary_name_mismatch","label":"Beneficiary name differs from the claimed business","weight":9,"enabled":true},
+    {"id":"personal_account_for_business","label":"Personal account requested for a business payment","weight":8,"enabled":true},
+    {"id":"multiple_beneficiaries","label":"Multiple unrelated beneficiaries shown","weight":7,"enabled":true},
+    {"id":"qr_without_context","label":"QR code shown without clear beneficiary context","weight":6,"enabled":true},
+    {"id":"hidden_beneficiary","label":"Beneficiary details are hidden until after payment","weight":8,"enabled":true},
+    {"id":"advance_payment_pressure","label":"Urgent advance payment pressure","weight":7,"enabled":true},
+    {"id":"payment_only_no_alternative","label":"Payment-only flow with no reasonable alternative","weight":5,"enabled":true},
+    {"id":"irreversible_payment_request","label":"Hard-to-reverse payment method requested","weight":6,"enabled":true},
+    {"id":"off_platform_payment","label":"Payment redirected away from the claimed service","weight":7,"enabled":true},
+    {"id":"unverified_gateway","label":"Payment gateway requires verification","weight":6,"enabled":true},
+    {"id":"gateway_domain_mismatch","label":"Gateway domain does not match the stated provider","weight":8,"enabled":true},
+    {"id":"crypto_only_payment","label":"Cryptocurrency is the only payment option","weight":7,"enabled":true},
+    {"id":"gift_card_payment","label":"Gift cards requested as payment","weight":8,"enabled":true},
+    {"id":"payment_identifier_match","label":"Payment identifier matches a local report","weight":10,"enabled":true},
+    {"id":"shortened_payment_link","label":"Payment link obscures its destination","weight":5,"enabled":true},
+    {"id":"credential_request_during_payment","label":"Sensitive credentials requested in a payment flow","weight":9,"enabled":true}
+  ]
+}
