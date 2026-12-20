@@ -1,15 +1,32 @@
+from datetime import datetime
+from typing import Any
+
 from pydantic import BaseModel, Field
 
 
-class LoginRequest(BaseModel):
-    username: str = Field(min_length=1, max_length=80)
-    password: str = Field(min_length=1, max_length=256)
+class ProfileResponse(BaseModel):
+    display_name: str
+    avatar_url: str | None
+    preferences: dict[str, Any]
+
+
+class ProfileUpdateRequest(BaseModel):
+    display_name: str = Field(min_length=1, max_length=120)
+    avatar_url: str | None = Field(default=None, max_length=1000)
+    preferences: dict[str, Any] = Field(default_factory=dict)
 
 
 class UserResponse(BaseModel):
     id: int
     username: str
     role: str
+    created_at: datetime
+    profile: ProfileResponse
+
+
+class LoginRequest(BaseModel):
+    username: str = Field(min_length=1, max_length=80)
+    password: str = Field(min_length=1, max_length=256)
 
 
 class LoginResponse(BaseModel):

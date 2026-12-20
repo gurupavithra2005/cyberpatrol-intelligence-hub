@@ -1,3 +1,4 @@
+import secrets
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
@@ -22,7 +23,11 @@ def verify_password(password: str, password_hash: str) -> bool:
 def create_access_token(user_id: int, role: str) -> tuple[str, int]:
     expires_in = ACCESS_TOKEN_MINUTES * 60
     expires_at = datetime.now(timezone.utc) + timedelta(seconds=expires_in)
-    token = jwt.encode({"sub": str(user_id), "role": role, "exp": expires_at}, SECRET_KEY, algorithm=ALGORITHM)
+    token = jwt.encode(
+        {"sub": str(user_id), "role": role, "exp": expires_at, "jti": secrets.token_urlsafe(24)},
+        SECRET_KEY,
+        algorithm=ALGORITHM,
+    )
     return token, expires_in
 
 
