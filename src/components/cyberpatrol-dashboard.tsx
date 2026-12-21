@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   ArrowRight,
   BookOpenCheck,
-  ChevronDown,
   CircleDot,
   ClipboardList,
   Clock3,
