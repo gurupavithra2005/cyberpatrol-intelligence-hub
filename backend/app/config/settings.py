@@ -13,6 +13,7 @@ DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{(DATA_DIR / 'cyberpatrol.d
 SECRET_KEY = os.getenv("CYBERPATROL_SECRET_KEY", "local-development-only-change-this-secret")
 ACCESS_TOKEN_MINUTES = int(os.getenv("CYBERPATROL_ACCESS_TOKEN_MINUTES", "60"))
 OLLAMA_URL = os.getenv("CYBERPATROL_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+OLLAMA_MODEL = os.getenv("CYBERPATROL_OLLAMA_MODEL", "llama3.1")
 CORS_ORIGINS = [
     origin.strip()
     for origin in os.getenv("CYBERPATROL_CORS_ORIGINS", "http://localhost:5173,http://localhost:8080").split(",")
@@ -21,5 +22,5 @@ CORS_ORIGINS = [
 
 
 def ensure_local_directories() -> None:
-    for folder in (DATA_DIR, EVIDENCE_DIR, EXPORTS_DIR, NOTICES_DIR, TEMPLATES_DIR, CONFIG_DIR):
+    for folder in (DATA_DIR, EVIDENCE_DIR, EVIDENCE_DIR / "screenshots", EXPORTS_DIR, NOTICES_DIR, TEMPLATES_DIR, CONFIG_DIR):
         folder.mkdir(parents=True, exist_ok=True)

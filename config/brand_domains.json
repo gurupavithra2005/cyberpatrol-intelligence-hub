@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "brands": [
+    {"name": "State Bank of India", "domain": "sbi.co.in"},
+    {"name": "Amazon India", "domain": "amazon.in"},
+    {"name": "Paytm", "domain": "paytm.com"},
+    {"name": "Google", "domain": "google.com"},
+    {"name": "Microsoft", "domain": "microsoft.com"},
+    {"name": "Telegram", "domain": "telegram.org"},
+    {"name": "WhatsApp", "domain": "whatsapp.com"},
+    {"name": "Instagram", "domain": "instagram.com"},
+    {"name": "Flipkart", "domain": "flipkart.com"},
+    {"name": "National Cyber Crime Reporting Portal", "domain": "cybercrime.gov.in"}
+  ]
+}

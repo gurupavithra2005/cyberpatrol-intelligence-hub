@@ -8,6 +8,8 @@ from app.api.auth import router as auth_router
 from app.api.configuration import router as configuration_router
 from app.api.evidence import router as evidence_router
 from app.api.health import router as health_router
+from app.api.intelligence import router as intelligence_router
+from app.api.scanning import router as scanning_router
 from app.config.database import engine
 from app.config.settings import CORS_ORIGINS, ensure_local_directories
 from app.models import Base
@@ -32,4 +34,6 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1
 app.include_router(auth_router)
 app.include_router(configuration_router)
 app.include_router(evidence_router)
+app.include_router(intelligence_router)
+app.include_router(scanning_router)
 app.include_router(health_router)
